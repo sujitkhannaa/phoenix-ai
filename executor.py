@@ -5,6 +5,7 @@ ALLOWED_PREFIXES = [
     "git status",
     "git branch",
     "git log",
+    "git init"
 ]
 
 def execute_command(command):

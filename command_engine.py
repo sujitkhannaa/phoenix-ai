@@ -63,6 +63,37 @@ def understand_command(natural_language_text):
                 "command": f"git branch -d {branch_name}",
                 "description": f"Deletes the local branch named '{branch_name}'."
             }
+    # ---------------------------------------------------------
+    # 3. Creation Commands (Repos and Branches)
+    # ---------------------------------------------------------
+    
+    # Initialize a new repository
+    if "create repository" in text or "initialize repository" in text or "git init" in text:
+        return {
+            "intent": "git_init",
+            "command": "git init",
+            "description": "Initializes a brand new Git repository in the current folder."
+        }
+
+    # Create a new branch
+    if "create branch" in text or "new branch" in text or "make a branch" in text:
+        # Try to extract the branch name just like we did for deleting
+        words = text.split()
+        branch_name = None
+        
+        try:
+            branch_index = words.index("branch")
+            if branch_index + 1 < len(words):
+                branch_name = words[branch_index + 1]
+        except ValueError:
+            pass
+            
+        if branch_name:
+            return {
+                "intent": "git_create_branch",
+                "command": f"git branch {branch_name}",
+                "description": f"Creates a new local branch named '{branch_name}'."
+            }
 
     # ---------------------------------------------------------
     # Default Fallback
