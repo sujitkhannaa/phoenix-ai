@@ -139,14 +139,34 @@
             }
         }
 
-        function confirmCommand() {
+       async function confirmCommand() {
             if (!pendingCommand) return;
-
-            document.getElementById("terminalOutput").innerText = 
-                "✅ Confirmed.\n\n" +
-                "Command ready for execution:\n" + pendingCommand;
             
+            document.getElementById("terminalOutput").innerText = "Executing dangerous command...";
             document.getElementById("confirmationBox").style.display = "none";
+            
+            try {
+                const response = await fetch("/command", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    // Send the confirmed flag and the exact git command
+                    body: JSON.stringify({ 
+                        confirmed: true,
+                        exact_git_command: pendingCommand 
+                    })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById("terminalOutput").innerText = 
+                    "⚠️ DANGEROUS COMMAND EXECUTED\n\n" +
+                    "Command: " + data.command + "\n\n" +
+                    "OUTPUT:\n" + (data.output || "No output.");
+
+            } catch (error) {
+                document.getElementById("terminalOutput").innerText = "Error executing command.";
+            }
+            
             pendingCommand = null;
             document.getElementById("commandInput").value = "";
         }

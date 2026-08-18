@@ -1,37 +1,39 @@
-# executor.py
 import subprocess
 
-ALLOWED_COMMANDS = {
+# We now use prefixes so we can accept dynamic branch names
+ALLOWED_PREFIXES = [
     "git status",
     "git branch",
-    "git log --oneline -10",
-    "git status --short",
-}
-
+    "git log",
+]
 
 def execute_command(command):
     """Safely execute an approved command."""
-    if command not in ALLOWED_COMMANDS:
+    
+    # Check if the command starts with any of the allowed prefixes
+    if not any(command.startswith(prefix) for prefix in ALLOWED_PREFIXES):
         return {
             "success": False,
-            "output": "Command is not allowed by the execution policy.",
+            "output": f"Command '{command}' is not allowed by the execution policy."
         }
 
     try:
-        # shell=True allows Windows to properly locate and run git
         result = subprocess.run(
             command,
             shell=True,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=10
         )
 
         output = result.stdout
         if result.stderr:
-            output += ("\n" if output else "") + result.stderr
+            output += "\n" + result.stderr
 
-        return {"success": result.returncode == 0, "output": output.strip()}
+        return {
+            "success": result.returncode == 0,
+            "output": output.strip()
+        }
 
     except subprocess.TimeoutExpired:
         return {"success": False, "output": "Command timed out."}
