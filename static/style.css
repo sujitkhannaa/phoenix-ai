@@ -1,27 +1,155 @@
+/* ==========================================================
+   HARI'S AI - GEN-Z VIBRANT CYBERPUNK THEME
+   ========================================================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #0f172a;
+    background: #09090b;
+    background-image: 
+        radial-gradient(at 10% 20%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 80%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(236, 72, 153, 0.1) 0px, transparent 50%);
+    color: #f4f4f5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+}
+
+/* Main Container & Card Glassmorphism */
+.container, .terminal-box, .card, .main-container {
+    width: 100%;
+    max-width: 800px;
+    background: rgba(24, 24, 27, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Header & Typography */
+h1, .app-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+p, .subtitle {
+    color: #a1a1aa;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Input & Control Layout */
+.input-group, .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+input[type="text"], .form-control {
+    flex: 1;
+    min-width: 250px;
+    background: rgba(9, 9, 11, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: #ffffff !important;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+input[type="text"]:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+}
+
+/* Selection Highlighting Fix for White Text */
+input[type="text"]::selection, .form-control::selection {
+    background: #a855f7;
+    color: #ffffff !important;
+}
+
+input[type="text"]::-moz-selection, .form-control::-moz-selection {
+    background: #a855f7;
+    color: #ffffff !important;
+}
+
+/* Buttons with Vibrant Neon Gradients */
+button, .btn {
+    background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    border: none;
     color: white;
-    padding: 40px;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
 }
 
-.terminal {
-    margin-top: 30px;
-    background: #020617;
+button:hover, .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+    filter: brightness(1.1);
+}
+
+button:active, .btn:active {
+    transform: translateY(0);
+}
+
+/* Terminal Window Styling */
+#terminal, .terminal-output, pre {
+    background: #0f172a;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 15px rgba(6, 182, 212, 0.1);
+    color: #38bdf8;
     border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #334155;
-}
-
-.terminal-header {
-    padding: 12px 18px;
-    background: #1e293b;
-    font-weight: bold;
-}
-
-#terminalOutput {
-    padding: 20px;
-    min-height: 200px;
+    padding: 1.25rem;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.9rem;
     white-space: pre-wrap;
-    font-family: Consolas, monospace;
+    word-break: break-word;
+    min-height: 250px;
+    max-height: 450px;
+    overflow-y: auto;
+}
+
+/* Safety Warning Box for Dangerous Actions */
+.danger-box, .warning-alert {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    padding: 1rem;
+    border-radius: 10px;
+    margin-top: 1rem;
+    animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); }
+    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }

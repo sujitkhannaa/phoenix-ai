@@ -2,11 +2,13 @@ import subprocess
 
 # We now use prefixes so we can accept dynamic branch names
 ALLOWED_PREFIXES = [
-    "git status",
-    "git branch",
-    "git log",
-    "git init"
+    "git ",
+    "echo",
+    "del ",
+    "type "
 ]
+    
+
 
 def execute_command(command):
     """Safely execute an approved command."""
