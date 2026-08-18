@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevVoice AI</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- ========================================= -->
+    <!-- HEADER -->
+    <!-- ========================================= -->
+    <header>
+        <h1>🎙️ DevVoice AI</h1>
+        <p>Voice-Controlled Developer Assistant</p>
+    </header>
+
+    <!-- ========================================= -->
+    <!-- MAIN -->
+    <!-- ========================================= -->
+    <main>
+        <!-- Input Section -->
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="commandInput" placeholder="Type or say a command..." 
+                   style="padding: 10px; width: 300px; border-radius: 5px; border: 1px solid #ccc; color: black;"
+                   onkeydown="if(event.key === 'Enter') sendCommand()">
+            <button onclick="startDictation()" style="padding: 10px; cursor: pointer;">🎤 Speak</button>
+            <button onclick="sendCommand()" style="padding: 10px; cursor: pointer;">🚀 Send</button>
+        </div>
+
+        <!-- Confirmation Box (Hidden by default) -->
+        <div id="confirmationBox" style="display:none; background-color: #3b0707; border: 1px solid #ff4444; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h2 style="color: #ff6b6b; margin-top: 0;">⚠️ Dangerous Action</h2>
+            <pre id="warningText" style="white-space: pre-wrap; font-family: inherit; color: #ffcccc;"></pre>
+            <button onclick="confirmCommand()" style="background-color: #ff4444; color: white; padding: 10px; border: none; cursor: pointer; margin-right: 10px; border-radius: 5px;">
+                ✅ YES, EXECUTE
+            </button>
+            <button onclick="cancelCommand()" style="background-color: #4CAF50; color: white; padding: 10px; border: none; cursor: pointer; border-radius: 5px;">
+                ❌ NO, CANCEL
+            </button>
+        </div>
+
+        <!-- Terminal Output -->
+        <div id="result" class="terminal">
+            <div class="terminal-header">
+                <span style="color: #ff5f56;">●</span>
+                <span style="color: #ffbd2e;">●</span>
+                <span style="color: #27c93f;">●</span>
+                <span style="margin-left: 10px;">DEVVOICE TERMINAL</span>
+            </div>
+            <pre id="terminalOutput">Ready for your command...</pre>
+        </div>
+    </main>
+
+    <!-- ========================================= -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================= -->
+    <script>
+        let pendingCommand = null;
+
+        // Web Speech API for voice recognition
+        function startDictation() {
+            if (window.hasOwnProperty('webkitSpeechRecognition')) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = "en-US";
+                recognition.start();
+
+                document.getElementById("commandInput").placeholder = "Listening...";
+
+                recognition.onresult = function(e) {
+                    document.getElementById('commandInput').value = e.results[0][0].transcript;
+                    document.getElementById("commandInput").placeholder = "Type or say a command...";
+                    sendCommand();
+                };
+
+                recognition.onerror = function(e) {
+                    document.getElementById("commandInput").placeholder = "Error listening. Try again.";
+                }
+            } else {
+                alert("Speech recognition not supported in this browser. Please use Chrome.");
+            }
+        }
+
+        async function sendCommand() {
+            const command = document.getElementById("commandInput").value;
+
+            if (!command) {
+                document.getElementById("terminalOutput").innerText = "Please enter or speak a command.";
+                return;
+            }
+
+            document.getElementById("terminalOutput").innerText = "Processing...";
+
+            try {
+                const response = await fetch("/command", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ command: command })
+                });
+
+                const data = await response.json();
+
+                // Unknown command
+                if (!data.success && data.risk === "unknown") {
+                    document.getElementById("terminalOutput").innerText = "❌ " + data.description;
+                    return;
+                }
+
+                // Dangerous command
+                if (data.requires_confirmation) {
+                    pendingCommand = data.command;
+                    
+                    document.getElementById("confirmationBox").style.display = "block";
+                    document.getElementById("warningText").innerText = 
+                        "Command: " + data.command +
+                        "\n\nRisk: " + data.risk.toUpperCase() +
+                        "\n\n" + data.safety_reason;
+                    
+                    document.getElementById("terminalOutput").innerText = "⚠️ Confirmation required.";
+                    return;
+                }
+
+                // Safe command
+                document.getElementById("terminalOutput").innerText = 
+                    "✅ Command executed\n\n" +
+                    "Intent: " + data.intent + "\n\n" +
+                    "Command: " + data.command + "\n\n" +
+                    "Risk: " + data.risk + "\n\n" +
+                    "OUTPUT:\n" + (data.output || "No output.");
+
+            } catch (error) {
+                document.getElementById("terminalOutput").innerText = "Error communicating with the server.";
+            }
+        }
+
+        function confirmCommand() {
+            if (!pendingCommand) return;
+
+            document.getElementById("terminalOutput").innerText = 
+                "✅ Confirmed.\n\n" +
+                "Command ready for execution:\n" + pendingCommand;
+            
+            document.getElementById("confirmationBox").style.display = "none";
+            pendingCommand = null;
+            document.getElementById("commandInput").value = "";
+        }
+
+        function cancelCommand() {
+            document.getElementById("terminalOutput").innerText = "🛑 Command cancelled safely.";
+            document.getElementById("confirmationBox").style.display = "none";
+            pendingCommand = null;
+            document.getElementById("commandInput").value = "";
+        }
+    </script>
+</body>
+</html>
